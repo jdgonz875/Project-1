@@ -8,7 +8,21 @@ class Logic(QMainWindow, Ui_MainWindow):
         super().__init__()
         self.setupUi(self)
 
-        self.submitButton.clicked.connect(lambda: self.submit())
+        self.labelError.setVisible(False)
+        self.labelScore1.setVisible(False)
+        self.labelScore2.setVisible(False)
+        self.labelScore3.setVisible(False)
+        self.labelScore4.setVisible(False)
+        self.inputScore1.setVisible(False)
+        self.inputScore2.setVisible(False)
+        self.inputScore3.setVisible(False)
+        self.inputScore4.setVisible(False)
+        self.buttonSubmit.setVisible(False)
+        self.labelFinalScore.setVisible(False)
+        self.displayFinalScore.setVisible(False)
+
+        self.inputAttempts.textChanged.connect(lambda: self.scoreRequest())
+        self.buttonSubmit.clicked.connect(lambda: self.submit())
 
     def submit(self):
         try:
@@ -46,3 +60,42 @@ class Logic(QMainWindow, Ui_MainWindow):
                 self.statusGroup.setExclusive(True)
             self.messageLabel.setText(f"Please fill out all values")
             self.nameInput.setFocus()
+
+
+    def scoreRequest(self):
+
+        attempts = self.inputAttempts.text().strip()
+
+        if attempts.isdigit() and (5 > int(attempts) > 0):
+            if attempts == "1":
+                self.labelScore1.setVisible(True)
+                self.inputScore1.setVisible(True)
+                self.buttonSubmit.setVisible(True)
+            elif attempts == "2":
+                self.labelScore1.setVisible(True)
+                self.labelScore2.setVisible(True)
+                self.inputScore1.setVisible(True)
+                self.inputScore2.setVisible(True)
+                self.buttonSubmit.setVisible(True)
+            elif attempts == "3":
+                self.labelError.setVisible(True)
+                self.labelScore1.setVisible(True)
+                self.labelScore2.setVisible(True)
+                self.labelScore3.setVisible(True)
+                self.inputScore1.setVisible(True)
+                self.inputScore2.setVisible(True)
+                self.inputScore3.setVisible(True)
+                self.buttonSubmit.setVisible(True)
+            elif attempts == "4":
+                self.labelScore1.setVisible(True)
+                self.labelScore2.setVisible(True)
+                self.labelScore3.setVisible(True)
+                self.labelScore4.setVisible(True)
+                self.inputScore1.setVisible(True)
+                self.inputScore2.setVisible(True)
+                self.inputScore3.setVisible(True)
+                self.inputScore4.setVisible(True)
+                self.buttonSubmit.setVisible(True)
+        else:
+            self.labelError.setText(f"Please enter a number between 1 and 4.")
+            self.labelError.setVisible(True)
