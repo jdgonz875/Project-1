@@ -9,26 +9,18 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.setupUi(self)
 
         self.labelError.setVisible(False)
-        self.labelScore1.setVisible(False)
-        self.labelScore2.setVisible(False)
-        self.labelScore3.setVisible(False)
-        self.labelScore4.setVisible(False)
-        self.inputScore1.setVisible(False)
-        self.inputScore2.setVisible(False)
-        self.inputScore3.setVisible(False)
-        self.inputScore4.setVisible(False)
-        self.buttonSubmit.setVisible(False)
-        self.labelFinalScore.setVisible(False)
-        self.displayFinalScore.setVisible(False)
+        self.widgets_list = [self.buttonSubmit, self.score1, self.score2, self.score3, self.score4]
 
-        self.inputAttempts.textChanged.connect(lambda: self.scoreRequest())
-        self.buttonSubmit.clicked.connect(lambda: self.submit())
+        self.hide_widgets()
+
+        self.inputAttempts.textChanged.connect(lambda: self.score_request())
 
     def submit(self):
+
         try:
-            name = self.nameInput.text().strip()
-            age = self.ageInput.text().strip()
-            status = self.statusGroup.checkedButton()
+            name = self.inputName.text().strip()
+            attempts = self.inputAttempts.text().strip()
+
             if status is not None:
                 status = status.text()
             else:
@@ -62,40 +54,33 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.nameInput.setFocus()
 
 
-    def scoreRequest(self):
+
+    def score_request(self):
 
         attempts = self.inputAttempts.text().strip()
 
-        if attempts.isdigit() and (5 > int(attempts) > 0):
-            if attempts == "1":
-                self.labelScore1.setVisible(True)
-                self.inputScore1.setVisible(True)
-                self.buttonSubmit.setVisible(True)
-            elif attempts == "2":
-                self.labelScore1.setVisible(True)
-                self.labelScore2.setVisible(True)
-                self.inputScore1.setVisible(True)
-                self.inputScore2.setVisible(True)
-                self.buttonSubmit.setVisible(True)
-            elif attempts == "3":
-                self.labelError.setVisible(True)
-                self.labelScore1.setVisible(True)
-                self.labelScore2.setVisible(True)
-                self.labelScore3.setVisible(True)
-                self.inputScore1.setVisible(True)
-                self.inputScore2.setVisible(True)
-                self.inputScore3.setVisible(True)
-                self.buttonSubmit.setVisible(True)
-            elif attempts == "4":
-                self.labelScore1.setVisible(True)
-                self.labelScore2.setVisible(True)
-                self.labelScore3.setVisible(True)
-                self.labelScore4.setVisible(True)
-                self.inputScore1.setVisible(True)
-                self.inputScore2.setVisible(True)
-                self.inputScore3.setVisible(True)
-                self.inputScore4.setVisible(True)
-                self.buttonSubmit.setVisible(True)
-        else:
+        try:
+            if attempts.isdigit() and (5 > int(attempts) > 0):
+                for index, widget in enumerate(self.widgets_list):
+                    if index < (int(attempts)+1):
+                        widget.setVisible(True)
+                    else:
+                        widget.setVisible(False)
+
+                self.buttonSubmit.clicked.connect(lambda: self.submit())
+
+        except ValueError:
             self.labelError.setText(f"Please enter a number between 1 and 4.")
             self.labelError.setVisible(True)
+        except TypeError:
+            self.labelError.setText(f"Please enter a number between 1 and 4.")
+            self.labelError.setVisible(True)
+        else:
+            self.labelError.setText(f"test")
+            self.labelError.setVisible(True)
+
+
+    def hide_widgets(self):
+
+        for widget in self.widgets_list:
+            widget.setVisible(False)
