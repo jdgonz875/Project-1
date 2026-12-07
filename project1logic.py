@@ -1,4 +1,5 @@
 import csv
+import os
 from PyQt6.QtWidgets import *
 from project1gui import *
 
@@ -6,81 +7,105 @@ from project1gui import *
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
+        self.final_grade = None
+        self.final_scores = None
+        self.attempts = None
+        self.name = None
         self.setupUi(self)
 
+        self.displayFinalScore.setVisible(False)
         self.labelError.setVisible(False)
+        self.labelError.setStyleSheet("color: red")
         self.widgets_list = [self.buttonSubmit, self.score1, self.score2, self.score3, self.score4]
+        self.score_list = [self.inputScore1, self.inputScore2, self.inputScore3, self.inputScore4]
 
         self.hide_widgets()
 
-        self.inputAttempts.textChanged.connect(lambda: self.score_request())
-
-    def submit(self):
-
-        try:
-            name = self.inputName.text().strip()
-            attempts = self.inputAttempts.text().strip()
-
-            if status is not None:
-                status = status.text()
-            else:
-                status = "NA"
-
-            if name == "":
-                name = "Anonymous"
-
-            if not age.isdigit():
-                raise ValueError("Enter correct age value")
-            elif int(age) < 0:
-                raise TypeError("Enter correct age value")
-
-        except ValueError:
-            self.messageLabel.setText(f"Enter correct age value")
-        except TypeError:
-            self.messageLabel.setText(f"Enter correct age value")
-        else:
-            age = int(age) * 10
-            with open("data.csv", "a", newline="") as csvfile:
-                user_data = csv.writer(csvfile)
-                user_data.writerow([name, age, status])
-
-            self.nameInput.clear()
-            self.ageInput.clear()
-            if self.statusGroup.checkedButton() is not None:
-                self.statusGroup.setExclusive(False)
-                self.statusGroup.checkedButton().setChecked(False)
-                self.statusGroup.setExclusive(True)
-            self.messageLabel.setText(f"Please fill out all values")
-            self.nameInput.setFocus()
-
-
-
-    def score_request(self):
-
-        attempts = self.inputAttempts.text().strip()
-
-        try:
-            if attempts.isdigit() and (5 > int(attempts) > 0):
-                for index, widget in enumerate(self.widgets_list):
-                    if index < (int(attempts)+1):
-                        widget.setVisible(True)
-                    else:
-                        widget.setVisible(False)
-
-                self.buttonSubmit.clicked.connect(lambda: self.submit())
-
-        except ValueError:
-            self.labelError.setText(f"Please enter a number between 1 and 4.")
-            self.labelError.setVisible(True)
-        except TypeError:
-            self.labelError.setText(f"Please enter a number between 1 and 4.")
-            self.labelError.setVisible(True)
-        else:
-            self.labelError.setText(f"test")
-            self.labelError.setVisible(True)
+        self.inputAttempts.textChanged.connect(lambda: self.enter_attempts())
+        self.buttonSubmit.clicked.connect(lambda: self.submit())
 
 
     def hide_widgets(self):
 
         for widget in self.widgets_list:
             widget.setVisible(False)
+        for widget in self.score_list:
+            widget.clear()
+
+    def enter_attempts(self):
+        try:
+            self.attempts = self.inputAttempts.text().strip()
+            if self.attempts.isdigit() and (5 > int(self.attempts) > 0):
+                for index, widget in enumerate(self.widgets_list):
+                    if index < (int(self.attempts)+1):
+                        widget.setVisible(True)
+                    else:
+                        widget.setVisible(False)
+                        self.score_list[index-1].clear()
+
+            if not self.attempts.isdigit():
+                raise ValueError("Please enter a number between 1 and 4")
+            elif int(self.attempts) < 1 or int(self.attempts) > 4:
+                raise TypeError("Please enter a number between 1 and 4")
+        except ValueError:
+            self.labelError.setText(f"Please enter a number between 1 and 4")
+            self.labelError.setVisible(True)
+        except TypeError:
+            self.labelError.setText(f"Please enter a number between 1 and 4")
+            self.labelError.setVisible(True)
+        else:
+            self.labelError.setVisible(False)
+
+
+    def submit(self):
+        self.name = self.inputName.text().strip()
+        if self.name == "":
+            self.labelError.setText(f"Please enter student's name")
+            self.labelError.setVisible(True)
+            return
+
+        try:
+            for item in self.score_list:
+                score = item.text().strip()
+                if score != "":
+                    if not (float(score)):
+                        raise ValueError("Please enter a score between 0 and 100")
+                    elif float(score) < 0 or float(score) > 100:
+                        raise TypeError("Please enter a score between 0 and 100")
+        except ValueError:
+            self.labelError.setText(f"Please enter a score between 0 and 100")
+            self.labelError.setVisible(True)
+        except TypeError:
+            self.labelError.setText(f"Please enter a score between 0 and 100")
+            self.labelError.setVisible(True)
+        else:
+            self.labelError.setVisible(False)
+            
+            self.final_scores = []
+            for index, item in enumerate(self.score_list):
+                score = item.text().strip()
+                if score == "":
+                    self.final_scores.append(0)
+                else:
+                    self.final_scores.append(float(score))
+
+            self.final_grade = f"{round(sum(self.final_scores)/4)}/100"
+
+            file_exists = os.path.exists("gradebook.csv") and os.path.getsize("gradebook.csv") > 0
+
+            with open("gradebook.csv", "a", newline="") as csvfile:
+
+                gradebook = csv.writer(csvfile)
+                if not file_exists:
+                    gradebook.writerow(["Name", "Score 1", "Score 2", "Score 3", "Score 4", "Final Score"])
+                gradebook.writerow([self.name, self.final_scores[0], self.final_scores[1], self.final_scores[2], self.final_scores[3], self.final_grade])
+
+            self.displayFinalScore.setVisible(True)
+            self.displayFinalScore.setText(self.final_grade)
+            self.hide_widgets()
+            self.inputName.clear()
+            self.inputAttempts.clear()
+            self.labelError.setText(f"")
+            self.inputName.setFocus()
+            self.final_grade = []
+
