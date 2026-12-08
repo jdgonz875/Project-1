@@ -7,6 +7,7 @@ from project1gui import *
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
+        self.gradebook_scores = None
         self.final_grade = None
         self.final_scores = None
         self.attempts = None
@@ -55,6 +56,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.labelError.setVisible(True)
         else:
             self.labelError.setVisible(False)
+            self.displayFinalScore.setVisible(False)
 
 
     def submit(self):
@@ -65,31 +67,35 @@ class Logic(QMainWindow, Ui_MainWindow):
             return
 
         try:
-            for item in self.score_list:
+            for index, item in enumerate(self.score_list):
                 score = item.text().strip()
+                if index < int(self.attempts) and score == "":
+                    raise ValueError("Please enter valid score(s)")
                 if score != "":
-                    if not (float(score)):
-                        raise ValueError("Please enter a score between 0 and 100")
-                    elif float(score) < 0 or float(score) > 100:
-                        raise TypeError("Please enter a score between 0 and 100")
+                    num_score = float(score)
+                    if num_score < 0 or num_score > 100:
+                        raise TypeError("Please enter score(s) between 0 and 100")
         except ValueError:
-            self.labelError.setText(f"Please enter a score between 0 and 100")
+            self.labelError.setText(f"Please enter valid score(s)")
             self.labelError.setVisible(True)
         except TypeError:
-            self.labelError.setText(f"Please enter a score between 0 and 100")
+            self.labelError.setText(f"Please enter score(s) between 0 and 100")
             self.labelError.setVisible(True)
         else:
             self.labelError.setVisible(False)
-            
+
+            self.gradebook_scores = []
             self.final_scores = []
             for index, item in enumerate(self.score_list):
                 score = item.text().strip()
                 if score == "":
-                    self.final_scores.append(0)
+                    self.gradebook_scores.append(score)
                 else:
                     self.final_scores.append(float(score))
+                    self.gradebook_scores.append(score)
 
-            self.final_grade = f"{round(sum(self.final_scores)/4)}/100"
+
+            self.final_grade = f"{round(sum(self.final_scores)/len(self.final_scores))}/100"
 
             file_exists = os.path.exists("gradebook.csv") and os.path.getsize("gradebook.csv") > 0
 
@@ -98,7 +104,7 @@ class Logic(QMainWindow, Ui_MainWindow):
                 gradebook = csv.writer(csvfile)
                 if not file_exists:
                     gradebook.writerow(["Name", "Score 1", "Score 2", "Score 3", "Score 4", "Final Score"])
-                gradebook.writerow([self.name, self.final_scores[0], self.final_scores[1], self.final_scores[2], self.final_scores[3], self.final_grade])
+                gradebook.writerow([self.name, self.gradebook_scores[0], self.gradebook_scores[1], self.gradebook_scores[2], self.gradebook_scores[3], self.final_grade])
 
             self.displayFinalScore.setVisible(True)
             self.displayFinalScore.setText(self.final_grade)

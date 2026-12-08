@@ -91,8 +91,8 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
-        MainWindow.setWindowTitle(_translate("MainWindow", "Final Grades"))
-        self.title.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\"><span style=\" font-size:24pt; font-weight:600; text-decoration: underline; color:#000000;\">Final Grades</span></p></body></html>"))
+        MainWindow.setWindowTitle(_translate("MainWindow", "Gradebook"))
+        self.title.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\"><span style=\" font-size:24pt; font-weight:600; text-decoration: underline; color:#000000;\">Gradebook</span></p></body></html>"))
         self.labelName.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:10pt;\">Student Name:             </span></p></body></html>"))
         self.labelAttempt.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:10pt;\">Number of Attempts:                    </span></p></body></html>"))
         self.labelFinalScore.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:10pt; font-weight:600;\">Final Score:</span></p></body></html>"))
