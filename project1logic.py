@@ -7,11 +7,7 @@ from project1gui import *
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
-        self.gradebook_scores = None
-        self.final_grade = None
-        self.final_scores = None
         self.attempts = None
-        self.name = None
         self.setupUi(self)
 
         self.displayFinalScore.setVisible(False)
@@ -60,8 +56,8 @@ class Logic(QMainWindow, Ui_MainWindow):
 
 
     def submit(self):
-        self.name = self.inputName.text().strip()
-        if self.name == "":
+        name = self.inputName.text().strip()
+        if name == "":
             self.labelError.setText(f"Please enter student's name")
             self.labelError.setVisible(True)
             return
@@ -84,18 +80,18 @@ class Logic(QMainWindow, Ui_MainWindow):
         else:
             self.labelError.setVisible(False)
 
-            self.gradebook_scores = []
-            self.final_scores = []
+            gradebook_scores = []
+            final_scores = []
             for index, item in enumerate(self.score_list):
                 score = item.text().strip()
                 if score == "":
-                    self.gradebook_scores.append(score)
+                    gradebook_scores.append(score)
                 else:
-                    self.final_scores.append(float(score))
-                    self.gradebook_scores.append(score)
+                    final_scores.append(float(score))
+                    gradebook_scores.append(score)
 
 
-            self.final_grade = f"{round(sum(self.final_scores)/len(self.final_scores))}/100"
+            final_grade = f"{round(sum(final_scores)/len(final_scores))}/100"
 
             file_exists = os.path.exists("gradebook.csv") and os.path.getsize("gradebook.csv") > 0
 
@@ -104,14 +100,14 @@ class Logic(QMainWindow, Ui_MainWindow):
 
                 if not file_exists:
                     gradebook.writerow(["Name", "Score 1", "Score 2", "Score 3", "Score 4", "Final Score"])
-                gradebook.writerow([self.name, self.gradebook_scores[0], self.gradebook_scores[1], self.gradebook_scores[2], self.gradebook_scores[3], self.final_grade])
+                gradebook.writerow([name, gradebook_scores[0], gradebook_scores[1], gradebook_scores[2], gradebook_scores[3], final_grade])
 
             self.displayFinalScore.setVisible(True)
-            self.displayFinalScore.setText(self.final_grade)
+            self.displayFinalScore.setText(final_grade)
             self.hide_widgets()
             self.inputName.clear()
             self.inputAttempts.clear()
             self.labelError.setText(f"")
             self.inputName.setFocus()
-            self.final_grade = []
+            final_grade = []
 
