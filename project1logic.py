@@ -100,8 +100,8 @@ class Logic(QMainWindow, Ui_MainWindow):
             file_exists = os.path.exists("gradebook.csv") and os.path.getsize("gradebook.csv") > 0
 
             with open("gradebook.csv", "a", newline="") as csvfile:
-
                 gradebook = csv.writer(csvfile)
+
                 if not file_exists:
                     gradebook.writerow(["Name", "Score 1", "Score 2", "Score 3", "Score 4", "Final Score"])
                 gradebook.writerow([self.name, self.gradebook_scores[0], self.gradebook_scores[1], self.gradebook_scores[2], self.gradebook_scores[3], self.final_grade])
