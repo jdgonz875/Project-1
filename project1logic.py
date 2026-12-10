@@ -5,7 +5,14 @@ from project1gui import *
 
 
 class Logic(QMainWindow, Ui_MainWindow):
-    def __init__(self):
+    """
+    A class that represents the events initiated by the user in the gui and managing the gradebook.csv.
+    """
+    def __init__(self) -> None:
+        """
+        Method to set up the initial interface, default values for attempts, create lists for
+        grouped widgets and inputs, and initiate events.
+        """
         super().__init__()
         self.attempts = None
         self.setupUi(self)
@@ -22,14 +29,19 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.buttonSubmit.clicked.connect(lambda: self.submit())
 
 
-    def hide_widgets(self):
-
+    def hide_widgets(self) -> None:
+        """
+        Method to hide specific widgets displayed in the GUI.
+        """
         for widget in self.widgets_list:
             widget.setVisible(False)
         for widget in self.score_list:
             widget.clear()
 
-    def enter_attempts(self):
+    def enter_attempts(self) -> None:
+        """
+        Method to validate attempts input then make the relevant widgets visible.
+        """
         try:
             self.attempts = self.inputAttempts.text().strip()
             if self.attempts.isdigit() and (5 > int(self.attempts) > 0):
@@ -55,7 +67,12 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.displayFinalScore.setVisible(False)
 
 
-    def submit(self):
+    def submit(self) -> None:
+        """
+        Method to validate name and score(s) input; calculate the average final grade based only off
+        of the attempts entered; record the student's name, scores for each attempt, and final grade; then
+        clear all input and reset the gui.
+        """
         name = self.inputName.text().strip()
         if name == "":
             self.labelError.setText(f"Please enter student's name")
@@ -109,5 +126,4 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.inputAttempts.clear()
             self.labelError.setText(f"")
             self.inputName.setFocus()
-            final_grade = []
 
