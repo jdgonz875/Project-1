@@ -14,7 +14,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         grouped widgets and inputs, and initiate events.
         """
         super().__init__()
-        self.attempts = None
+        self.attempts = ""
         self.setupUi(self)
 
         self.displayFinalScore.setVisible(False)
